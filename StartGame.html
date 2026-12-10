@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>Campus Rush</title>
+  <meta charset="UTF-8">
+  <!--GOOGLE FONT LINKS-->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DynaPuff:wght@400..700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="stylegame.css">
+</head>
+
+<body>
+
+  <h1><b>You're Late!</b></h1>
+  <p>Use the mouse or hit Enter to start &nbsp;</p>
+
+  <div id="canvas"> <!--DIV TO CENTER CANVAS USING CSS-->
+  <canvas id="myCanvas" width="960" height="540"
+          style="border: 2px solid #000000; background-color: #D5BEFF;">
+    Sorry, your browser does not support canvas.
+  </canvas>
+    <button id="startButton">Let's go!</button>
+  </div>
+
+
+  <script>
+
+    const canvas = document.getElementById("myCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const startButton =  document.getElementById("startButton");
+  
+
+    startButton.addEventListener("click", StartGame);
+
+    //TITLE
+    ctx.font = "500 80px 'DynaPuff'";
+    ctx.fillStyle = "black";
+    ctx.fillText("Campus Rush", 210, 170);
+
+    function StartGame() {
+    window.location.href = "MainMenu.html";
+}
+
+
+    //KEYBOARD CONTROLS
+    window.addEventListener("keydown", KeyDown);
+    function KeyDown(event) {
+
+    //SPACE BAR GOES TO MAIN MENU
+    if (event.key == "Enter") {
+    event.preventDefault();
+    window.location.href = "MainMenu.html";
+  }
+}
+
+
+  </script>
+
+  </body>
+
+  </html>

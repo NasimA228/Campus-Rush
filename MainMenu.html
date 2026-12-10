@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>Campus Rush</title>
+  <meta charset="UTF-8">
+  <!--GOOGLE FONT LINKS-->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DynaPuff:wght@400..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="stylegame.css">
+</head>
+
+<body>
+
+  <h1><b>You're Late!</b></h1>
+  <p>Arrows: Move &nbsp;  |  &nbsp; Space Bar: Select</p>
+
+  <div id="canvas"> <!--DIV TO CENTER CANVAS USING CSS-->
+  <canvas id="myCanvas" width="960" height="540"
+          style="border: 2px solid #000000; background-color: #C9E9B0;">
+    Sorry, your browser does not support canvas.
+  </canvas>
+  </div>
+
+  <script>
+  
+    const canvas = document.getElementById("myCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const boyButton = document.createElement("button");
+    boyButton.id ="boyButton"
+
+     const girlButton = document.createElement("button");
+    girlButton.id ="girlButton"
+
+
+// CREATE IMAGE
+const boy = document.createElement("img");
+boy.src = "Images/BoyPlayer.png";
+boy.id ="boy"
+
+const girl = document.createElement("img");
+girl.src = "Images/GirlPlayer.png";
+girl.id ="girl"
+
+
+boyButton.appendChild(boy);
+
+girlButton.appendChild(girl);
+
+document.getElementById("canvas").appendChild(boyButton);
+document.getElementById("canvas").appendChild(girlButton);
+
+boyButton.addEventListener("click", startBoyGame);
+girlButton.addEventListener("click", startgirlGame);
+
+function startBoyGame () {
+      window.location.href = "BoyGame.html";
+}
+
+function startgirlGame () {
+      window.location.href = "GirlGame.html";
+}
+
+
+//VARIABLE FOR CHARACTER SELECTION
+  let choice = 0
+  //0 = GIRL, 1 = BOY
+
+
+    function DrawHighlight() {
+
+    if (choice === 0) {
+        ctx.beginPath();
+        ctx.roundRect(114, 105, 300, 400, 15);
+        ctx.strokeStyle = "#7302E3";
+        ctx.lineWidth = 13;
+        ctx.stroke();
+    }
+    if (choice === 1) {
+        ctx.beginPath();
+        ctx.roundRect(546, 105, 300, 400, 15);
+        ctx.strokeStyle = "#00CF4C";
+        ctx.lineWidth = 13;
+        ctx.stroke();
+    }
+  
+    
+}
+ 
+function DrawScreen() {
+
+  ctx.clearRect(0, 90, canvas.width, canvas.height);
+    // Redraw your selection screen here
+
+     //TEXT
+    ctx.font = "500 40px 'DynaPuff'";
+    ctx.fillStyle = "black";
+    ctx.fillText("CHOOSE YOUR CHARACTER", 235, 50);
+
+    ctx.font = "500 20px 'DynaPuff'";
+    ctx.fillStyle = "black";
+    ctx.fillText("Press the space bar to select", 335, 85);
+
+    DrawHighlight();
+}
+DrawScreen();
+
+  //KEYBOARD CONTROLS
+window.addEventListener("keydown", KeyDown);
+function KeyDown(event) {
+
+   if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        choice = 0;
+        DrawScreen();
+    }
+
+    else if (event.key === "ArrowRight") {
+        event.preventDefault();
+        choice = 1;
+        DrawScreen();
+    }
+
+  //SPACE BAR CHOOSES CHARACTER AND STARTS GAME
+  else if (event.code === "Space") {
+      event.preventDefault();
+
+        if (choice === 0) {
+            window.location.href = "GirlGame.html";
+        }
+
+        else if (choice === 1) {
+            window.location.href = "BoyGame.html";
+        }
+    }
+}
+
+
+  </script>
+
+  </body>
+
+  </html>

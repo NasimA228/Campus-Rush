@@ -1,0 +1,36 @@
+h1 { 
+   text-align: center;
+}
+
+p {
+    text-align: center;
+}
+
+#canvas {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+body {
+    font-family: 'DynaPuff', sans-serif;
+}
+#gameOverPopup{
+    display: none; 
+    position: absolute; 
+    top: 50%; 
+    left: 50%; 
+    transform: translate(-50%, -50%); 
+    background-color: rgb(232, 255, 228); 
+    padding: 20px; 
+    border: 2px solid black; 
+    border-radius: 10px; 
+    text-align: center;
+}
+
+#retryButton{
+    margin-top: 10px; 
+    padding: 5px 10px;
+    font-family:'DynaPuff', sans-serif;;
+    background-color: beige;
+}

@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>Campus Rush</title>
+  <meta charset="UTF-8">
+  <!--GOOGLE FONT LINKS-->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DynaPuff:wght@400..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="game.css">
+</head>
+
+<body>
+
+  <h1><b>You're Late!</b></h1>
+  <p>Arrows: Move Right & Left &nbsp;  |  &nbsp; Space Bar/Arrow Up: Jump &nbsp;  |  &nbsp; Enter: Escape</p>
+
+  <div id="canvas"> <!--DIV TO CENTER CANVAS USING CSS-->
+  <canvas id="myCanvas" width="960" height="540"
+          style="border: 2px solid #000000; background-color: transparent;">
+    Sorry, your browser does not support canvas.
+  </canvas>
+  </div>
+
+  <div id="gameOverPopup">
+    <h2>Game Over</h2>
+    <p>Your score: <span id="finalScore">0</span></p>
+    <button id="retryButton">Retry</button>
+
+</div>
+
+<script>
+const canvas = document.getElementById("myCanvas");
+const ctx = canvas.getContext("2d");
+
+//BACKGROUNDS
+
+//ARRAY TO HOLD BOTH BACKGROUND VARIABLES
+const backgrounds = [];
+
+let BackgroundDay;
+let BackgroundNight;
+
+let CurrentBackground = 0;
+let NextBackground = 1; //SCENE THAT WILL BE FADED TO. AT FIRST NIGHT HOLDS THAT VALUE UNTIL SWITCHED
+
+//BACKGROUND POSITION +SPEED
+let bX = 0;
+let bY = 0;
+let Speed = 2;
+const MaxSpeed = 4;
+const IncreaseSpeed = 1;
+
+let Fade = 0;
+let fading = false;
+
+let lastScoreTime = 0;
+
+//PLAYER
+let playerWidth = 70;
+let playerHeight = 120;
+let playerX = 70;
+let playerY = canvas.height - playerHeight-50;
+let playerImg;
+
+let player = {
+    x : playerX,
+    y : playerY,
+    width : playerWidth,
+    height : playerHeight
+};
+
+//OBSTACLES
+let obstacleArray = [];
+
+let obstacleApplewidth = 69;
+let obstacleBagwidth = 64;
+let obstacleComputerwidth = 72;
+let obstacleBookswidth = 80;
+let obstacleGirlwidth = 65;
+let obstacleGirlheight = 95;
+
+
+let obstacleHeight = 70;
+let obstacleX = canvas.width;
+let obstacleY = canvas.height - obstacleHeight-50;
+
+let obstacleApple;
+let obstacleBag;
+let obstacleComputer;
+let obstacleBooks;
+let obstacleGirl;
+
+
+//PHYSICS
+const obstacleSpeed = -30;
+let velocityX = -6;
+let velocityY = 0;
+let gravity = .4;
+
+let gameOverPopup;
+let retryButton;
+let finalScoreDisplay;
+let animationFrameId;
+
+let gameOver = false;
+let score = 0;
+let speedIncreaseInterval = 100; // Increase speed every 100 points
+let baseSpeed = -8;
+let speedIncrement = -2;
+
+//DETECT KEY PRESS
+let keysPressed = {
+    ArrowLeft : false,
+    ArrowRight : false,
+    ArrowUp : false,
+    " " : false
+};
+
+
+window.onload = function() {
+
+//WAIT FOR ALL IMAGES TO LOAD
+    let loaded = 0;
+    function imageLoaded() {
+    loaded++;
+
+        if (loaded === 8) {
+        requestAnimationFrame(update);
+        }
+    }
+
+    BackgroundDay = new Image (); //DAY SCENE - BACKGORUND 1
+    BackgroundDay.onload = imageLoaded;
+    BackgroundDay.src = "Images/BackgroundDay.png";
+
+    BackgroundNight = new Image (); //DAY SCENE - BACKGORUND 2
+    BackgroundNight.onload = imageLoaded;
+    BackgroundNight.src = "Images/BackgroundNight.png";
+
+    //ADDED BACKGROUNDS TO ARRAY. DAY (0), NIGHT(1)
+    backgrounds.push (BackgroundDay, BackgroundNight);
+
+    playerImg = new Image();
+    playerImg.onload = imageLoaded;
+    playerImg.src = "Images/BoyPlayer.png";
+
+    obstacleApple = new Image();
+    obstacleApple.onload = imageLoaded;
+    obstacleApple.src = "Images/Obstacles/ObstacleApple.png";
+
+    obstacleBag = new Image();
+    obstacleBag.onload = imageLoaded;
+    obstacleBag.src = "Images/Obstacles/ObstacleBackpack.png";
+
+    obstacleComputer = new Image();
+    obstacleComputer.onload = imageLoaded;
+    obstacleComputer.src = "Images/Obstacles/ObstacleComputer.png";
+
+    obstacleBooks = new Image();
+    obstacleBooks.onload = imageLoaded;
+    obstacleBooks.src = "Images/Obstacles/ObstacleBooks.png";
+
+    obstacleGirl = new Image();
+    obstacleGirl.onload = imageLoaded;
+    obstacleGirl.src = "Images/Obstacles/ObstacleGirl.png";
+
+    gameOverPopup = document.getElementById("gameOverPopup");
+    retryButton = document.getElementById("retryButton");
+    finalScoreDisplay = document.getElementById("finalScore");
+    retryButton.addEventListener("click", resetGame);
+
+
+    document.addEventListener("keydown", function(event) {
+        if (event.key === "Enter" && gameOver) {
+        retryButton.click();
+        }
+    });
+
+    setInterval(placeObstacle, 1000); //every second, new obstacle
+    document.addEventListener("keydown", keyDown);
+    document.addEventListener("keyup", keyUp);
+}
+
+
+//DRAW BACKGROUND + ANIMATION
+function drawBackground() {
+
+  bX -= Speed; //SPEED IS SUBTRACTED FROM X COORDINATE TO MAKE IT SLIDE TOWARDS THE LEFT
+
+//globalAlpha CONTROLS TRANSPARENCY IN JS 0-1
+//FIRST BACKGROUND WILL STAY VISIBLE
+  ctx.globalAlpha = 1 - Fade;
+
+  //2 COPIES OF BACKGORUND TO MAKE CONTINOUS LOOP SCROLLING
+  ctx.drawImage(backgrounds[CurrentBackground], bX, bY, 4800, 540);
+  ctx.drawImage(backgrounds[CurrentBackground], bX + 4800, bY, 4800, 540);
+
+
+//CODE RUNS TO FADE BACKGROUND AFTER FULL LOOP OF DAYSCENE/NIGHTSCENE
+    if (fading) {
+    ctx.globalAlpha = Fade; //CHANGES BACKGROUND BY EXCHANGING VISIBILITY. TRANSPARENCY OF NEXT IMAGE APPLIES
+
+    //DRAWS NEXT BACKGORUND IN PLACE OF CURRENT ONE
+    ctx.drawImage(backgrounds[NextBackground], bX, bY, 4800, 540);
+    ctx.drawImage(backgrounds[NextBackground], bX + 4800, bY, 4800, 540);
+      
+    Fade += 0.02; //SPEED OF ANIMATION/FADE (HOW FAST VALUE GOES FROM 0-1)
+
+        //CHECK VALUE OF FADE FOR COMPLETION
+        if (Fade >=1) { //IT'S COMPLETE
+            Fade = 0; //FADE VALUE RESET SO CODE FOR TRANSITION CAN RUN AGAIN
+            fading = false; 
+            CurrentBackground = NextBackground; //THE CURRENT BACKGROUND IS NOW WHAT WAS PREVIOUSLY THE NEXT BACKGROUND
+
+            //SPEED OF BACKGROUND. SPEED WILL INCREASE BY ONE EVERY TRANSITION UNTIL IT REACHES MAXSPEED
+            if (Speed < MaxSpeed) {
+            Speed += IncreaseSpeed;
+            }
+        }
+    }
+
+
+    //RESET CANVAS TRANSPARENCY, SO NO OTHER ELEMENTS ARE AFFECTED
+    ctx.globalAlpha = 1;
+
+    //FADING WILL HAPPEN UNDER THESE 2 CONDITIONS.
+    //1. THE FIRST SCENE IS COMPLETED (4800PX WIDE)
+    //2. THERE IS NOT CURRENTLY A FADE
+    if (bX <= -4800 && !fading) {
+        fading = true; //FADING CODE WILL RUN
+        NextBackground = (CurrentBackground + 1) % backgrounds.length; //% IS REMAINDER. BACKGROUNDS.LENGTH IS NUMBER OF VALUES IN ARRAY (2)
+    }
+    
+    //RESET BACKGROUND POSITION
+    if (bX <= -4800) {
+        bX = 0;
+    }
+}
+
+
+//GAMEPLAY EXECUTION
+function update() {
+        
+    if (gameOver) {
+        finalScoreDisplay.textContent = score;
+        gameOverPopup.style.display = "block";
+        return;
+    }
+    animationFrameId = requestAnimationFrame(update);
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    //CALL BACKGROUND
+    drawBackground();
+    
+    //SPEED ADJUSTMENT
+    let speedLevel = Math.floor(score / speedIncreaseInterval);
+
+    velocityX = Math.max(
+    baseSpeed + speedLevel * speedIncrement,
+    obstacleSpeed
+    );
+    
+    if (score % speedIncreaseInterval === 0 && score > 0) {
+        console.log(`Go faster! Current speed: ${Math.abs(velocityX)}`);
+    }
+
+    //PLAYER MOVEMENT
+    velocityY += gravity;
+    player.y = Math.min(player.y + velocityY, playerY);
+    
+     // LEFT & RIGHT
+    if (keysPressed.ArrowLeft) {
+        player.x -= 4;
+    }
+
+    if (keysPressed.ArrowRight) {
+        player.x += 4;
+    }
+
+    //PLAYER BOUND TO CANVAS
+    if (player.x < 0) {
+        player.x = 0;
+    }
+
+    if (player.x + player.width > canvas.width) {
+        player.x = canvas.width - player.width;
+    }
+
+    //GAMEOVER IF PLAYER TOUCHES BOUNDRIES
+    if (player.x <= 0 || player.x + player.width >= canvas.width) {
+    gameOver = true;
+    }
+
+    //DRAW PLAYER
+    ctx.drawImage(playerImg, player.x, player.y, player.width, player.height);
+
+        //DRAW OBSTACLES
+    for (let i = 0; i < obstacleArray.length; i++) {
+        let obstacle = obstacleArray[i];
+        obstacle.x += velocityX;
+        if (obstacle.img.complete && obstacle.img.naturalWidth > 0) {
+        ctx.drawImage(obstacle.img, obstacle.x, obstacle.y, obstacle.width, obstacle.height);
+        }
+
+        //GAME OVER IF PLAYER HITS OBSTACLE
+        if (detectCollision(player, obstacle)) {
+            gameOver = true;
+        }
+
+    }
+
+    obstacleArray = obstacleArray.filter(obstacle => obstacle.x + obstacle.width > 0);
+
+    //SCORE
+    ctx.fillStyle = "black";
+    ctx.font = "500 20px 'DynaPuff'";
+    if (Date.now() - lastScoreTime >= 400) {
+        score++;
+        lastScoreTime = Date.now();
+    }    
+        ctx.fillText(score, 5, 20);
+}
+
+    //KEYBOARD CONTROLS
+    function keyDown(event) {
+    keysPressed[event.key] = true;
+
+    if (gameOver) {
+        return;
+    }
+
+    if ((event.key == "ArrowUp" || event.key == " ") && player.y == playerY) {
+        event.preventDefault();
+        velocityY = -10;
+    }
+
+   if (event.key == "Escape") {
+    window.location.href = "MainMenu.html";
+  }
+}
+    //SMOOTH LEFT & RIGHT MOVEMENT
+function keyUp(event) {
+    keysPressed[event.key] = false;
+}
+
+//OBSTACLE DISTRIBUTION
+function placeObstacle() {
+
+    if (gameOver) {
+        return;
+    }
+    
+    let obstacle = {
+        img : null,
+        x : obstacleX,
+        y : obstacleY,
+        width : null,
+        height : obstacleHeight
+    }
+ 
+    let placeObstacleChance = Math.random();
+    
+    if (placeObstacleChance > .8) {
+        obstacle.img = obstacleGirl;
+        obstacle.width = obstacleGirlwidth;
+        obstacle.height = obstacleGirlheight;
+
+    }
+    else if (placeObstacleChance > .6) {
+        obstacle.img = obstacleBooks;
+        obstacle.width = obstacleBookswidth;
+    }
+    else if (placeObstacleChance > .4) {
+        obstacle.img = obstacleComputer;
+        obstacle.width = obstacleComputerwidth;
+    }
+    else if(placeObstacleChance > .2) {
+        obstacle.img = obstacleBag;
+        obstacle.width = obstacleBagwidth;
+    }
+    else if (placeObstacleChance > .1) {
+        obstacle.img = obstacleApple;
+        obstacle.width = obstacleApplewidth;
+    }
+    
+    if (obstacle.img) {
+        obstacleArray.push(obstacle);
+    }
+}
+
+//COLLISION PARAMETERS
+function detectCollision(a,b) {
+
+    let padding = 10
+    return a.x + padding < b.x + b.width &&
+           a.x + a.width - padding > b.x &&
+           a.y + padding< b.y + b.height &&
+           a.y + a.height - padding > b.y;
+}
+
+//RETRY SETTINGS
+function resetGame() {
+    
+    gameOver = false;
+    score = 0;
+    lastScoreTime = Date.now();
+    player.y = playerY;
+    player.x = playerX
+    velocityY = 0;
+    velocityX = baseSpeed;
+    obstacleArray = [];
+    gameOverPopup.style.display = "none";
+
+    bX = 0
+    Speed = 2;
+    Fade = 0;
+    fading = false;
+
+    CurrentBackground = 0;
+    NextBackground = 1;
+
+    cancelAnimationFrame(animationFrameId);
+
+    animationFrameId = requestAnimationFrame(update);
+}
+
+
+</script>
+
+</body>
+</html>

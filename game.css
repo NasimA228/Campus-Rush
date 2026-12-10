@@ -1,0 +1,99 @@
+h1 { 
+   text-align: center;
+}
+
+p {
+    text-align: center;
+}
+
+#canvas {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+body {
+    font-family: 'DynaPuff', sans-serif;
+    background-color: #FFF9F0;
+}
+#gameOverPopup{
+    display: none; 
+    position: absolute; 
+    top: 50%; 
+    left: 50%; 
+    transform: translate(-50%, -50%); 
+    background-color: rgb(232, 255, 228); 
+    padding: 20px; 
+    border: 2px solid black; 
+    border-radius: 10px; 
+    text-align: center;
+}
+
+#retryButton{
+    border-radius: 8px;
+    margin-top: 10px; 
+    padding: 5px 10px;
+    font-family:'DynaPuff', sans-serif;
+      cursor: pointer;
+    background-color: beige;
+}
+
+#startButton {
+    
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+
+    border-radius: 20px;
+    margin-top: 20px; 
+    padding: 15px 20px;
+    font-family:'DynaPuff', sans-serif;
+    font-size: 35px;
+      cursor: pointer;
+    background-color: beige;
+}
+
+#boy {
+width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+#boyButton {
+   position: absolute;
+    left: 65%;
+    top: 58%;
+    transform: translate(-50%, -50%);
+    
+    width: 290px;
+    height: 390px;
+    padding: 20px;
+    border-radius: 15px;
+    background: transparent;
+    cursor: pointer;
+background: beige;
+}
+
+#girl {
+width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+#girlButton {
+   position: absolute;
+    left: 35%;
+    top: 58%;
+    transform: translate(-50%, -50%);
+    
+    width: 290px;
+    height: 390px;
+    padding: 20px;
+    border-radius: 15px;
+    background: transparent;
+    cursor: pointer;
+background: beige;
+}

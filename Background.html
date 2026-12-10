@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Campus Rush</title>
+    <!--GOOGLE FONT LINKS-->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DynaPuff:wght@400..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <h1>You're Late!</h1>
+  <p>Arrows: move &nbsp;|&nbsp; Space: Jump &nbsp;|&nbsp; Escape: Back to Main Menu</p>
+
+  <div id="canvas"> <!--DIV TO CENTER CANVAS USING CSS-->
+  <canvas id="myCanvas" width="960" height="540"
+          style="border: 2px solid #000000; background-color: #85c9e2;">
+    Sorry, your browser does not support canvas.
+  </canvas>
+</div>
+
+<script>
+
+    const canvas = document.getElementById("myCanvas");
+    const ctx = canvas.getContext("2d");
+
+//BACKGROUNDS
+
+//ARRAY TO HOLD BOTH BACKGROUND VARIABLES
+  const backgrounds = [];
+
+  const BackgroundDay = new Image (); //DAY SCENE - BACKGORUND 1
+  BackgroundDay.src = "Images/BackgroundDay.png";
+
+  const BackgroundNight = new Image (); //DAY SCENE - BACKGORUND 2
+  BackgroundNight.src = "Images/BackgroundNight.png";
+
+  //ADDED BACKGROUNDS TO ARRAY. DAY (0), NIGHT(1)
+  backgrounds.push (BackgroundDay, BackgroundNight);
+
+  let CurrentBackground = 0;
+  let NextBackground = 1; //SCENE THAT WILL BE FADED TO. AT FIRST NIGHT HOLDS THAT VALUE UNTIL SWITCHED
+
+let bX = 0;
+let bY = 0;
+let Speed = 2;
+const MaxSpeed = 4;
+const IncreaseSpeed = 1;
+
+let Fade = 0;
+let fading = false;
+
+
+function drawBackground() {
+
+  // CLEAR CANVAS
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  bX -= Speed; //SPEED IS SUBTRACTED FROM X COORDINATE TO MAKE IT SLIDE TOWARDS THE LEFT
+
+//globalAlpha CONTROLS TRANSPARENCY IN JS 0-1
+//FIRST BACKGROUND WILL STAY VISIBLE
+  ctx.globalAlpha = 1 - Fade;
+
+  //2 COPIES OF BACKGORUND TO MAKE CONTINOUS LOOP SCROLLING
+  ctx.drawImage(backgrounds[CurrentBackground], bX, bY, 4800, 540);
+  ctx.drawImage(backgrounds[CurrentBackground], bX + 4800, bY, 4800, 540);
+
+
+    //CODE RUNS TO FADE BACKGROUND AFTER FULL LOOP OF DAYSCENE/NIGHTSCENE
+    if (fading) {
+      ctx.globalAlpha = Fade; //CHANGES BACKGROUND BY EXCHANGING VISIBILITY. TRANSPARENCY OF NEXT IMAGE APPLIES
+
+      //DRAWS NEXT BACKGORUND IN PLACE OF CURRENT ONE
+      ctx.drawImage(backgrounds[NextBackground], bX, bY, 4800, 540);
+      ctx.drawImage(backgrounds[NextBackground], bX + 4800, bY, 4800, 540);
+      
+      Fade += 0.02; //SPEED OF ANIMATION/FADE (HOW FAST VALUE GOES FROM 0-1)
+
+    //CHECK VALUE OF FADE FOR COMPLETION
+    if (Fade >=1) { //IT'S COMPLETE
+        Fade = 0; //FADE VALUE RESET SO CODE FOR TRANSITION CAN RUN AGAIN
+        fading = false; 
+        CurrentBackground = NextBackground; //THE CURRENT BACKGROUND IS NOW WHAT WAS PREVIOUSLY THE NEXT BACKGROUND
+
+        //SPEED OF BACKGROUND. SPEED WILL INCREASE BY ONE EVERY TRANSITION UNTIL IT REACHES MAXSPEED
+        if (Speed < MaxSpeed) {
+          Speed += IncreaseSpeed;
+        }
+      }
+    }
+
+
+  //RESET CANVAS TRANSPARENCY, SO NO OTHER ELEMENTS ARE AFFECTED
+  ctx.globalAlpha = 1;
+
+//FADING WILL HAPPEN UNDER THESE 2 CONDITIONS.
+//1. THE FIRST SCENE IS COMPLETED (4800PX WIDE)
+//2. THERE IS NOT CURRENTLY A FADE
+    if (bX <= -4800 && !fading) {
+        fading = true; //FADING CODE WILL RUN
+        NextBackground = (CurrentBackground + 1) % backgrounds.length; //% IS REMAINDER. BACKGROUNDS.LENGTH IS NUMBER OF VALUES IN ARRAY (2)
+    }
+    
+    //RESET BACKGROUND POSITION
+    if (bX <= -4800) {
+        bX = 0;
+    }
+    
+    requestAnimationFrame(drawBackground);
+}
+
+//ONCE BOTH IMAGES HAVE LOADED DRAW WILL BE CALLED
+let loaded = 0;
+function imageLoaded() {
+    loaded++;
+
+    if (loaded === 2) {
+        drawBackground();
+    }
+};
+BackgroundDay.onload = imageLoaded;
+BackgroundNight.onload = imageLoaded;
+
+
+
+</script>
+
+</body>
+</html>
